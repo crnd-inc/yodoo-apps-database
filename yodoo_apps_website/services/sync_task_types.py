@@ -6,8 +6,6 @@ from odoo.addons.generic_task_queue import AbstractTaskType
 
 _logger = logging.getLogger(__name__)
 
-BRANCH_CHANNEL = 'yodoo_sync_branch'
-
 
 class YodooSourceSyncTaskType(AbstractTaskType):
     """ Top-level task: connect to git, discover branches, spawn one
@@ -15,6 +13,7 @@ class YodooSourceSyncTaskType(AbstractTaskType):
     """
     _name = 'yodoo_apps_website.source_sync'
     _notify_on_completion = True
+    _singleton = True
     _retry_policy = 'non_retriable'
 
     def execute(self, env, task):
@@ -37,7 +36,6 @@ class YodooSourceSyncTaskType(AbstractTaskType):
             task,
             type_code='yodoo_apps_website.branch_sync',
             params_list=children_params,
-            channel=BRANCH_CHANNEL,
         )
         task.action_wait_children()
         return None
@@ -78,6 +76,7 @@ class YodooSourceSyncTaskType(AbstractTaskType):
 class YodooBranchSyncTaskType(AbstractTaskType):
     """ Child task: sync modules + fetch descriptions for one branch. """
     _name = 'yodoo_apps_website.branch_sync'
+    _singleton = True
     _retry_policy = 'retriable'
     _max_retries = 2
     _retry_delays = 'exponential'
